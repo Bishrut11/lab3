@@ -1,0 +1,159 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My To-Do List</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+
+        <h1>My To-Do List</h1>
+        <p class="subtitle">Organize your daily tasks easily.</p>
+
+        <div class="input-box">
+            <input type="text" id="taskInput" placeholder="Enter a new task...">
+            <button onclick="addTask()">Add Task</button>
+        </div>
+
+        <div class="stats">
+            <div>
+                <h2 id="total">0</h2>
+                <p>Total Tasks</p>
+            </div>
+
+            <div>
+                <h2 id="pending">0</h2>
+                <p>Pending</p>
+            </div>
+
+            <div>
+                <h2 id="completed">0</h2>
+                <p>Completed</p>
+            </div>
+        </div>
+
+        <div class="filters">
+            <button onclick="showTasks('all')">All</button>
+            <button onclick="showTasks('pending')">Pending</button>
+            <button onclick="showTasks('completed')">Completed</button>
+        </div>
+
+        <h2>My Tasks</h2>
+
+        <ul id="taskList"></ul>
+
+        <footer>
+            Web Application Programming Practical
+        </footer>
+
+    </div>
+
+    <script>
+        let tasks = [];
+
+        function addTask() {
+            let input = document.getElementById("taskInput");
+            let task = input.value;
+
+            if (task === "") {
+                alert("Please enter a task");
+                return;
+            }
+
+            tasks.push({
+                name: task,
+                completed: false
+            });
+
+            input.value = "";
+            displayTasks();
+        }
+
+        function displayTasks(filter = "all") {
+            let list = document.getElementById("taskList");
+            list.innerHTML = "";
+
+            for (let i = 0; i < tasks.length; i++) {
+
+                if (filter === "pending" && tasks[i].completed) {
+                    continue;
+                }
+
+                if (filter === "completed" && !tasks[i].completed) {
+                    continue;
+                }
+
+                let li = document.createElement("li");
+
+                let checkbox = document.createElement("input");
+                checkbox.type = "checkbox";
+                checkbox.checked = tasks[i].completed;
+
+                checkbox.onclick = function() {
+                    tasks[i].completed = checkbox.checked;
+                    displayTasks(filter);
+                };
+
+                let span = document.createElement("span");
+                span.innerText = tasks[i].name;
+
+                if (tasks[i].completed) {
+                    span.style.textDecoration = "line-through";
+                    span.style.color = "gray";
+                }
+
+                let editBtn = document.createElement("button");
+                editBtn.innerText = "Edit";
+                editBtn.className = "edit";
+                editBtn.onclick = function() {
+                    let newTask = prompt("Edit task:", tasks[i].name);
+
+                    if (newTask !== null && newTask.trim() !== "") {
+                        tasks[i].name = newTask.trim();
+                        displayTasks(filter);
+                    }
+                };
+
+                let deleteBtn = document.createElement("button");
+                deleteBtn.innerText = "Delete";
+                deleteBtn.className = "delete";
+                deleteBtn.onclick = function() {
+                    tasks.splice(i, 1);
+                    displayTasks(filter);
+                };
+
+                li.appendChild(checkbox);
+                li.appendChild(span);
+                li.appendChild(editBtn);
+                li.appendChild(deleteBtn);
+
+                list.appendChild(li);
+            }
+
+            updateStats();
+        }
+
+        function updateStats() {
+            let total = tasks.length;
+            let completed = 0;
+
+            for (let i = 0; i < tasks.length; i++) {
+                if (tasks[i].completed) {
+                    completed++;
+                }
+            }
+
+            document.getElementById("total").innerText = total;
+            document.getElementById("completed").innerText = completed;
+            document.getElementById("pending").innerText = total - completed;
+        }
+
+        function showTasks(filter) {
+            displayTasks(filter);
+        }
+    </script>
+
+</body>
+</html>
